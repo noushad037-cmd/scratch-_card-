@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scratch & Win</title>
+<style>
+body {
+  text-align: center;
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+}
+canvas {
+  margin-top: 20px;
+  border-radius: 10px;
+}
+h2 {
+  color: #d32f2f;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎉 Scratch & Win 🎉</h2>
+<h3 id="prizeText">Scratch to reveal your prize</h3>
+
+<canvas id="scratchCard" width="300" height="150"></canvas>
+
+<script>
+// 🎁 Prize Pool (100 Cards)
+let prizes = [
+  ...Array(40).fill(100),
+  ...Array(25).fill(200),
+  ...Array(15).fill(500),
+  ...Array(10).fill(1000),
+  ...Array(7).fill(5000),
+  ...Array(3).fill(10000)
+];
+
+// Shuffle prizes
+prizes.sort(() => Math.random() - 0.5);
+
+// Select one prize
+let selectedPrize = prizes.pop();
+
+// Canvas setup
+const canvas = document.getElementById("scratchCard");
+const ctx = canvas.getContext("2d");
+
+// Prize text
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = "#000";
+ctx.font = "28px Arial";
+ctx.fillText("₹ " + selectedPrize, 100, 85);
+
+// Scratch layer
+ctx.globalCompositeOperation = "source-over";
+ctx.fillStyle = "#9e9e9e";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = "#000";
+ctx.font = "20px Arial";
+ctx.fillText("SCRATCH HERE", 70, 80);
+
+let scratching = false;
+
+function scratch(e) {
+  if (!scratching) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX || e.touches[0].clientX) - rect.left;
+  const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(x, y, 15, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Mouse events
+canvas.addEventListener("mousedown", () => scratching = true);
+canvas.addEventListener("mouseup", () => scratching = false);
+canvas.addEventListener("mousemove", scratch);
+
+// Touch events
+canvas.addEventListener("touchstart", () => scratching = true);
+canvas.addEventListener("touchend", () => scratching = false);
+canvas.addEventListener("touchmove", scratch);
+
+// Reveal text after scratch
+setTimeout(() => {
+  document.getElementById("prizeText").innerText =
+    "🎊 Congratulations! You won ₹" + selectedPrize;
+}, 3000);
+</script>
+
+</body>
+</html>
